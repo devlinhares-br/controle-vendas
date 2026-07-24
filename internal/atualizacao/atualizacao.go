@@ -21,7 +21,10 @@ type Info struct {
 	VersaoAtual      string `json:"versao_atual"`
 	VersaoDisponivel string `json:"versao_disponivel"`
 	TemAtualizacao   bool   `json:"tem_atualizacao"`
-	URLDownload      string `json:"url_download"`
+	URLRelease       string `json:"url_release"` // página da release no GitHub
+	URLAsset         string `json:"url_asset"`   // link direto para baixar o .zip
+	NomeAsset        string `json:"nome_asset"`
+	SHA256Asset      string `json:"sha256_asset"` // publicado pelo GitHub; vazio se indisponível
 	Notas            string `json:"notas"`
 }
 
@@ -58,6 +61,11 @@ func Verificar(versaoAtual string) (Info, error) {
 		TagName string `json:"tag_name"`
 		HTMLURL string `json:"html_url"`
 		Body    string `json:"body"`
+		Assets  []struct {
+			Name               string `json:"name"`
+			BrowserDownloadURL string `json:"browser_download_url"`
+			Digest             string `json:"digest"` // formato "sha256:...."
+		} `json:"assets"`
 	}
 	if err := json.NewDecoder(resp.Body).Decode(&corpo); err != nil {
 		return info, fmt.Errorf("resposta inesperada do GitHub: %w", err)
@@ -65,9 +73,18 @@ func Verificar(versaoAtual string) (Info, error) {
 
 	versaoRemota := strings.TrimPrefix(strings.TrimSpace(corpo.TagName), "v")
 	info.VersaoDisponivel = versaoRemota
-	info.URLDownload = corpo.HTMLURL
+	info.URLRelease = corpo.HTMLURL
 	info.Notas = corpo.Body
 	info.TemAtualizacao = versaoRemota != "" && comparar(versaoRemota, versaoAtual) > 0
+
+	for _, asset := range corpo.Assets {
+		if strings.HasSuffix(strings.ToLower(asset.Name), ".zip") {
+			info.NomeAsset = asset.Name
+			info.URLAsset = asset.BrowserDownloadURL
+			info.SHA256Asset = strings.TrimPrefix(asset.Digest, "sha256:")
+			break
+		}
+	}
 
 	return info, nil
 }

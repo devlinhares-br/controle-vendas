@@ -5,6 +5,8 @@ import (
 	"database/sql"
 	"log"
 
+	wailsruntime "github.com/wailsapp/wails/v2/pkg/runtime"
+
 	"controle-vendas/internal/atualizacao"
 	"controle-vendas/internal/cep"
 	"controle-vendas/internal/db"
@@ -214,4 +216,33 @@ func (a *App) VersaoAtual() string {
 // há uma versão mais nova disponível (requer internet).
 func (a *App) VerificarAtualizacao() (atualizacao.Info, error) {
 	return atualizacao.Verificar(version.Current)
+}
+
+// BaixarAtualizacao baixa e prepara a atualização informada (requer
+// internet), deixando o executável pronto para aplicar.
+func (a *App) BaixarAtualizacao(info atualizacao.Info) (string, error) {
+	return atualizacao.Baixar(info)
+}
+
+// AtualizacaoBaixada informa se já existe uma atualização baixada e
+// pronta para aplicar (sem precisar baixar de novo).
+func (a *App) AtualizacaoBaixada() string {
+	return atualizacao.ExeStaged()
+}
+
+// AbrirPastaAtualizacoes abre no Explorer a pasta onde a atualização
+// baixada fica.
+func (a *App) AbrirPastaAtualizacoes() error {
+	return atualizacao.AbrirPastaUpdates()
+}
+
+// AplicarAtualizacao troca o executável em segundo plano e fecha o app —
+// o script auxiliar reabre a nova versão sozinho assim que a troca
+// terminar.
+func (a *App) AplicarAtualizacao() error {
+	if err := atualizacao.Aplicar(); err != nil {
+		return err
+	}
+	wailsruntime.Quit(a.ctx)
+	return nil
 }

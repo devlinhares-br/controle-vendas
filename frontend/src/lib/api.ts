@@ -110,6 +110,11 @@ export const api = {
   buscarCEP: (cep: string) => call<ResultadoCEP>("BuscarCEP", cep),
   versaoAtual: () => call<string>("VersaoAtual"),
   verificarAtualizacao: () => call<InfoAtualizacao>("VerificarAtualizacao"),
+  baixarAtualizacao: (info: InfoAtualizacao) =>
+    call<string>("BaixarAtualizacao", info),
+  atualizacaoBaixada: () => call<string>("AtualizacaoBaixada"),
+  abrirPastaAtualizacoes: () => call<void>("AbrirPastaAtualizacoes"),
+  aplicarAtualizacao: () => call<void>("AplicarAtualizacao"),
 };
 
 /** Extrai mensagem legível de erros vindos do Go (rejeição de Promise). */

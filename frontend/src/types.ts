@@ -18,7 +18,10 @@ export interface InfoAtualizacao {
   versao_atual: string;
   versao_disponivel: string;
   tem_atualizacao: boolean;
-  url_download: string;
+  url_release: string;
+  url_asset: string;
+  nome_asset: string;
+  sha256_asset: string;
   notas: string;
 }
 

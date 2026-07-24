@@ -1,19 +1,13 @@
-import { useEffect, useState } from "react";
 import {
-  Download,
   LayoutDashboard,
   Package,
   ShoppingCart,
-  Sparkles,
   Truck,
   Users,
   Wallet,
 } from "lucide-react";
-import { api } from "@/lib/api";
-import type { InfoAtualizacao } from "@/types";
-import { abrirLink, cn } from "@/lib/utils";
-import { Button } from "@/components/ui/button";
-import { Dialog } from "@/components/ui/dialog";
+import { cn } from "@/lib/utils";
+import { AtualizacaoBadge } from "@/components/AtualizacaoBadge";
 
 export type Page =
   | "dashboard"
@@ -44,22 +38,6 @@ interface LayoutProps {
 }
 
 export function Layout({ page, onNavigate, children }: LayoutProps) {
-  const [versaoAtual, setVersaoAtual] = useState("");
-  const [atualizacao, setAtualizacao] = useState<InfoAtualizacao | null>(null);
-  const [notasAbertas, setNotasAbertas] = useState(false);
-
-  useEffect(() => {
-    api.versaoAtual().then(setVersaoAtual).catch(() => {});
-    // Checagem em segundo plano: falhar (offline, sem release publicada
-    // ainda) não deve incomodar o usuário com um erro — só não mostra nada.
-    api
-      .verificarAtualizacao()
-      .then((info) => {
-        if (info.tem_atualizacao) setAtualizacao(info);
-      })
-      .catch(() => {});
-  }, []);
-
   return (
     <div className="flex h-full">
       <aside className="flex w-60 shrink-0 flex-col border-r bg-card/50">
@@ -87,20 +65,7 @@ export function Layout({ page, onNavigate, children }: LayoutProps) {
         </nav>
 
         <div className="border-t px-5 py-4">
-          {atualizacao ? (
-            <button
-              type="button"
-              onClick={() => setNotasAbertas(true)}
-              className="flex w-full items-center gap-2 rounded-md bg-primary/10 px-2.5 py-1.5 text-left text-xs text-primary transition-colors hover:bg-primary/15"
-            >
-              <Sparkles className="size-3.5 shrink-0" />
-              <span>Nova versão v{atualizacao.versao_disponivel} disponível</span>
-            </button>
-          ) : (
-            <p className="text-xs text-muted-foreground">
-              v{versaoAtual || "…"} · 100% offline · SQLite
-            </p>
-          )}
+          <AtualizacaoBadge />
         </div>
       </aside>
 
@@ -109,32 +74,6 @@ export function Layout({ page, onNavigate, children }: LayoutProps) {
           {children}
         </div>
       </main>
-
-      {atualizacao && (
-        <Dialog
-          open={notasAbertas}
-          onClose={() => setNotasAbertas(false)}
-          title={`Nova versão disponível: v${atualizacao.versao_disponivel}`}
-          description={`Você está usando a v${atualizacao.versao_atual}.`}
-          className="max-w-lg"
-        >
-          <div className="space-y-4">
-            {atualizacao.notas && (
-              <div className="max-h-64 overflow-y-auto whitespace-pre-wrap rounded-md bg-secondary/50 p-3 text-sm text-muted-foreground">
-                {atualizacao.notas}
-              </div>
-            )}
-            <div className="flex justify-end gap-2">
-              <Button variant="outline" onClick={() => setNotasAbertas(false)}>
-                Depois
-              </Button>
-              <Button onClick={() => abrirLink(atualizacao.url_download)}>
-                <Download /> Baixar agora
-              </Button>
-            </div>
-          </div>
-        </Dialog>
-      )}
     </div>
   );
 }
