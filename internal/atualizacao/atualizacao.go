@@ -11,12 +11,8 @@ import (
 	"time"
 )
 
-// TODO: troque pelo dono/nome reais assim que o repositório existir no
-// GitHub (ex.: "joaosilva/controle-vendas"). Enquanto for o placeholder
-// abaixo, a consulta sempre volta "nenhuma release encontrada" — o app
-// não quebra, só não encontra nada para comparar.
 const (
-	repoOwner = "seu-usuario"
+	repoOwner = "devlinhares-br"
 	repoName  = "controle-vendas"
 )
 
