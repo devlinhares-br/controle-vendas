@@ -23,15 +23,12 @@ type Status =
  */
 export function AtualizacaoBadge() {
   const { toast } = useToast();
-  const [versaoAtual, setVersaoAtual] = useState("");
   const [status, setStatus] = useState<Status>("verificando");
   const [info, setInfo] = useState<InfoAtualizacao | null>(null);
   const [caminhoBaixado, setCaminhoBaixado] = useState("");
   const [modalAberto, setModalAberto] = useState(false);
 
   useEffect(() => {
-    api.versaoAtual().then(setVersaoAtual).catch(() => {});
-
     (async () => {
       try {
         const resultado = await api.verificarAtualizacao();
@@ -90,11 +87,7 @@ export function AtualizacaoBadge() {
   };
 
   if (status === "verificando" || status === "nenhuma") {
-    return (
-      <p className="text-xs text-muted-foreground">
-        v{versaoAtual || "…"} · 100% offline · SQLite
-      </p>
-    );
+    return null;
   }
 
   const pronta = status === "pronta" || status === "aplicando";

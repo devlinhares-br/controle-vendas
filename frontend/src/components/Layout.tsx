@@ -8,6 +8,7 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { AtualizacaoBadge } from "@/components/AtualizacaoBadge";
+import { StatusRodape } from "@/components/StatusRodape";
 
 export type Page =
   | "dashboard"
@@ -64,8 +65,9 @@ export function Layout({ page, onNavigate, children }: LayoutProps) {
           ))}
         </nav>
 
-        <div className="border-t px-5 py-4">
+        <div className="space-y-2 border-t px-5 py-4">
           <AtualizacaoBadge />
+          <StatusRodape />
         </div>
       </aside>
 

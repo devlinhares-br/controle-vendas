@@ -108,6 +108,8 @@ export const api = {
 
   // Utilidades
   buscarCEP: (cep: string) => call<ResultadoCEP>("BuscarCEP", cep),
+  verificarConexao: () => call<boolean>("VerificarConexao"),
+  verificarBanco: () => call<boolean>("VerificarBanco"),
   versaoAtual: () => call<string>("VersaoAtual"),
   verificarAtualizacao: () => call<InfoAtualizacao>("VerificarAtualizacao"),
   baixarAtualizacao: (info: InfoAtualizacao) =>

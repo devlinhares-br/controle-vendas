@@ -9,6 +9,7 @@ import (
 
 	"controle-vendas/internal/atualizacao"
 	"controle-vendas/internal/cep"
+	"controle-vendas/internal/conectividade"
 	"controle-vendas/internal/db"
 	"controle-vendas/internal/models"
 	"controle-vendas/internal/repository"
@@ -205,6 +206,20 @@ func (a *App) ResumoMensal(ano, mes int) (models.ResumoMensal, error) {
 // BuscarCEP consulta o endereço no ViaCEP (serviço gratuito; requer internet).
 func (a *App) BuscarCEP(valor string) (cep.Resultado, error) {
 	return cep.Buscar(valor)
+}
+
+// VerificarConexao informa se a máquina tem acesso à internet agora —
+// usado só para exibir um indicador na interface (o app é 100% offline).
+func (a *App) VerificarConexao() bool {
+	return conectividade.Online()
+}
+
+// VerificarBanco confirma que a conexão com o banco de dados está viva.
+func (a *App) VerificarBanco() bool {
+	if a.db == nil {
+		return false
+	}
+	return a.db.Ping() == nil
 }
 
 // VersaoAtual retorna a versão instalada deste build.
