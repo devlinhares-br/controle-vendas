@@ -5,3 +5,4 @@ frontend/wailsjs/
 *.db
 *.db-shm
 *.db-wal
+VERSIONAMENTO.md
