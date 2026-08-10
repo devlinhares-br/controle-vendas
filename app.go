@@ -117,6 +117,12 @@ func (a *App) ExcluirProduto(id int64) error {
 	return a.produtos.Excluir(id)
 }
 
+// ProximoNumeroPedido sugere o próximo "Nº pedido cliente" para um Pedido
+// ou Orçamento novo — numeração compartilhada entre as duas telas.
+func (a *App) ProximoNumeroPedido() (string, error) {
+	return repository.ProximoNumeroPedido(a.db)
+}
+
 // ProximoSKU sugere o próximo código sequencial para um novo produto.
 func (a *App) ProximoSKU() (string, error) {
 	return a.produtos.ProximoSKU()

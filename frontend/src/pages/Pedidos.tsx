@@ -215,13 +215,21 @@ export function Pedidos() {
     }
   };
 
-  const abrirNovo = () => {
+  const abrirNovo = async () => {
     setEditando(null);
     setClienteId(null);
     setLancarNoCaixa(true);
     setErroSelecao("");
     reset({ ...FORM_VAZIO, data_pedido: hojeISO(), itens: [ITEM_VAZIO] });
     setDialogAberto(true);
+    // Sugere o próximo número (compartilhado com Orçamentos); o campo
+    // continua editável, útil para colar o número real do Shopee depois.
+    try {
+      const sugestao = await api.proximoNumeroPedido();
+      reset({ ...FORM_VAZIO, data_pedido: hojeISO(), itens: [ITEM_VAZIO], num_pedido_cliente: sugestao });
+    } catch {
+      // Falha silenciosa: usuário preenche o número manualmente sem sugestão.
+    }
   };
 
   const abrirEdicao = (p: PedidoDetalhado) => {

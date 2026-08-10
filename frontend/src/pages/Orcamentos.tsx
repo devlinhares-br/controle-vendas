@@ -154,7 +154,7 @@ export function Orcamentos() {
     setValue("custo_fornecedor", round2(produto.custo_padrao * qtd));
   };
 
-  const abrirNovo = () => {
+  const abrirNovo = async () => {
     setEditando(null);
     setTransformando(null);
     setClienteId(null);
@@ -164,6 +164,14 @@ export function Orcamentos() {
     setErroSelecao("");
     reset({ ...FORM_VAZIO, data_orcamento: hojeISO() });
     setDialogAberto(true);
+    // Sugere o próximo número (compartilhado com Pedidos); o campo
+    // continua editável, útil para colar o número real do Shopee depois.
+    try {
+      const sugestao = await api.proximoNumeroPedido();
+      reset({ ...FORM_VAZIO, data_orcamento: hojeISO(), num_pedido_cliente: sugestao });
+    } catch {
+      // Falha silenciosa: usuário preenche o número manualmente sem sugestão.
+    }
   };
 
   const abrirEdicao = (o: OrcamentoDetalhado) => {

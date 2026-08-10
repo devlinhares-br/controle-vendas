@@ -66,6 +66,7 @@ export const api = {
   atualizarProduto: (p: Produto) => call<void>("AtualizarProduto", p),
   excluirProduto: (id: number) => call<void>("ExcluirProduto", id),
   proximoSKU: () => call<string>("ProximoSKU"),
+  proximoNumeroPedido: () => call<string>("ProximoNumeroPedido"),
 
   // Pedidos
   listarPedidos: () => listar<PedidoDetalhado>("ListarPedidos"),
