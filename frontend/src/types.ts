@@ -90,6 +90,7 @@ export interface PedidoInput {
   desconto: number;
   desconto_percentual: boolean;
   itens: ItemPedidoInput[];
+  descricao: string;
 }
 
 export interface ItemPedidoDetalhado extends ItemPedidoInput {
@@ -110,6 +111,7 @@ export interface PedidoDetalhado {
   frete_cliente: number;
   desconto: number;
   desconto_percentual: boolean;
+  descricao: string;
   itens: ItemPedidoDetalhado[];
   subtotal: number;
   custo_total: number;

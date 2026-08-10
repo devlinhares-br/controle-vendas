@@ -34,7 +34,7 @@ func (r *PedidoRepo) listar(filtro string, args ...interface{}) ([]models.Pedido
 	query := `
 		SELECT p.id, p.cliente_id, c.nome, p.num_pedido_cliente, p.rastreio_cliente,
 		       p.data_pedido, p.status, p.frete_cliente, p.desconto, p.desconto_percentual,
-		       EXISTS (SELECT 1 FROM caixa cx WHERE cx.pedido_id = p.id)
+		       p.descricao, EXISTS (SELECT 1 FROM caixa cx WHERE cx.pedido_id = p.id)
 		FROM pedidos p
 		JOIN clientes c ON c.id = p.cliente_id
 		` + filtro + `
@@ -52,7 +52,7 @@ func (r *PedidoRepo) listar(filtro string, args ...interface{}) ([]models.Pedido
 		var p models.PedidoDetalhado
 		if err := rows.Scan(&p.ID, &p.ClienteID, &p.ClienteNome, &p.NumPedidoCliente,
 			&p.RastreioCliente, &p.DataPedido, &p.Status, &p.FreteCliente,
-			&p.Desconto, &p.DescontoPercentual, &p.NoCaixa); err != nil {
+			&p.Desconto, &p.DescontoPercentual, &p.Descricao, &p.NoCaixa); err != nil {
 			return nil, err
 		}
 		p.Itens = []models.ItemPedidoDetalhado{}
@@ -148,10 +148,11 @@ func (r *PedidoRepo) Criar(input models.PedidoInput, lancarNoCaixa bool) (models
 
 	res, err := tx.Exec(`
 		INSERT INTO pedidos (cliente_id, num_pedido_cliente, rastreio_cliente,
-			data_pedido, status, frete_cliente, desconto, desconto_percentual)
-		VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+			data_pedido, status, frete_cliente, desconto, desconto_percentual, descricao)
+		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
 		input.ClienteID, input.NumPedidoCliente, input.RastreioCliente,
 		input.DataPedido, input.Status, input.FreteCliente, input.Desconto, input.DescontoPercentual,
+		input.Descricao,
 	)
 	if err != nil {
 		return models.PedidoDetalhado{}, err
@@ -214,11 +215,12 @@ func (r *PedidoRepo) Atualizar(input models.PedidoInput) error {
 
 	_, err = tx.Exec(`
 		UPDATE pedidos SET cliente_id = ?, num_pedido_cliente = ?, rastreio_cliente = ?,
-			data_pedido = ?, status = ?, frete_cliente = ?, desconto = ?, desconto_percentual = ?
+			data_pedido = ?, status = ?, frete_cliente = ?, desconto = ?, desconto_percentual = ?,
+			descricao = ?
 		WHERE id = ?`,
 		input.ClienteID, input.NumPedidoCliente, input.RastreioCliente,
 		input.DataPedido, input.Status, input.FreteCliente, input.Desconto, input.DescontoPercentual,
-		input.ID,
+		input.Descricao, input.ID,
 	)
 	if err != nil {
 		return err
@@ -383,11 +385,12 @@ func (r *PedidoRepo) MesclarPedidos(idsOrigem []int64, cabecalho models.PedidoIn
 
 	_, err = tx.Exec(`
 		UPDATE pedidos SET cliente_id = ?, num_pedido_cliente = ?, rastreio_cliente = ?,
-			data_pedido = ?, status = ?, frete_cliente = ?, desconto = ?, desconto_percentual = ?
+			data_pedido = ?, status = ?, frete_cliente = ?, desconto = ?, desconto_percentual = ?,
+			descricao = ?
 		WHERE id = ?`,
 		cabecalho.ClienteID, cabecalho.NumPedidoCliente, cabecalho.RastreioCliente,
 		cabecalho.DataPedido, cabecalho.Status, cabecalho.FreteCliente, cabecalho.Desconto, cabecalho.DescontoPercentual,
-		pedidoPrincipal,
+		cabecalho.Descricao, pedidoPrincipal,
 	)
 	if err != nil {
 		return models.PedidoDetalhado{}, err

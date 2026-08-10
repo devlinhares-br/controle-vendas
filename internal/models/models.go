@@ -81,6 +81,9 @@ type PedidoInput struct {
 	Desconto           float64           `json:"desconto"`
 	DescontoPercentual bool              `json:"desconto_percentual"`
 	Itens              []ItemPedidoInput `json:"itens"`
+	// Descricao é um texto livre sobre o pedido como um todo — não entra em
+	// nenhum cálculo.
+	Descricao string `json:"descricao"`
 }
 
 // ItemPedidoDetalhado agrega os nomes das entidades relacionadas ao item
@@ -105,6 +108,7 @@ type PedidoDetalhado struct {
 	FreteCliente       float64               `json:"frete_cliente"`
 	Desconto           float64               `json:"desconto"`
 	DescontoPercentual bool                  `json:"desconto_percentual"`
+	Descricao          string                `json:"descricao"`
 	Itens              []ItemPedidoDetalhado `json:"itens"`
 	Subtotal           float64               `json:"subtotal"`       // Σ valor_unitario × quantidade
 	CustoTotal         float64               `json:"custo_total"`    // Σ (custo_unitario × quantidade + frete_fornecedor)

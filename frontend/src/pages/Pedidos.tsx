@@ -24,6 +24,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select } from "@/components/ui/select";
+import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { Combobox } from "@/components/ui/combobox";
 import { CurrencyInput } from "@/components/ui/currency-input";
@@ -61,6 +62,7 @@ interface FormValues {
   desconto: number;
   desconto_percentual: boolean;
   itens: ItemForm[];
+  descricao: string;
 }
 
 const ITEM_VAZIO: ItemForm = {
@@ -84,6 +86,7 @@ const FORM_VAZIO: FormValues = {
   desconto: 0,
   desconto_percentual: false,
   itens: [ITEM_VAZIO],
+  descricao: "",
 };
 
 const STATUS_OPCOES = [
@@ -233,6 +236,7 @@ export function Pedidos() {
       frete_cliente: p.frete_cliente,
       desconto: p.desconto,
       desconto_percentual: p.desconto_percentual,
+      descricao: p.descricao,
       itens: p.itens.map((it) => ({
         produto_id: it.produto_id,
         fornecedor_id: it.fornecedor_id,
@@ -304,6 +308,7 @@ export function Pedidos() {
       frete_cliente: values.frete_cliente || 0,
       desconto: values.desconto || 0,
       desconto_percentual: values.desconto_percentual,
+      descricao: values.descricao,
       itens,
     };
 
@@ -742,6 +747,15 @@ export function Pedidos() {
                 ))}
               </Select>
             </div>
+          </div>
+
+          <div className="space-y-1.5">
+            <Label htmlFor="pd-descricao">Descrição do pedido</Label>
+            <Textarea
+              id="pd-descricao"
+              placeholder="Observações gerais sobre o pedido, detalhe de kits, combinações com o cliente..."
+              {...register("descricao")}
+            />
           </div>
 
           {!editando && (

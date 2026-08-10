@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select } from "@/components/ui/select";
+import { Textarea } from "@/components/ui/textarea";
 import { CurrencyInput } from "@/components/ui/currency-input";
 import { Dialog } from "@/components/ui/dialog";
 import { useToast } from "@/components/ui/toast";
@@ -46,6 +47,7 @@ export function MesclarPedidosDialog({ grupo, restantes, onFechar, onResolvido }
   const [dataPedido, setDataPedido] = useState(principal.data_pedido || hojeISO());
   const [status, setStatus] = useState(principal.status || "pendente");
   const [freteCliente, setFreteCliente] = useState(principal.frete_cliente);
+  const [descricao, setDescricao] = useState(principal.descricao);
   const [lancarNoCaixa, setLancarNoCaixa] = useState(jaEstavaNoCaixa);
 
   // Reseta os campos ao trocar de grupo (o componente é reaproveitado
@@ -55,6 +57,7 @@ export function MesclarPedidosDialog({ grupo, restantes, onFechar, onResolvido }
     setDataPedido(principal.data_pedido || hojeISO());
     setStatus(principal.status || "pendente");
     setFreteCliente(principal.frete_cliente);
+    setDescricao(principal.descricao);
     setLancarNoCaixa(jaEstavaNoCaixa);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [grupo.num_pedido_cliente]);
@@ -76,6 +79,7 @@ export function MesclarPedidosDialog({ grupo, restantes, onFechar, onResolvido }
       frete_cliente: freteCliente,
       desconto: 0,
       desconto_percentual: false,
+      descricao,
       itens: [], // ignorado pelo backend nesta operação — os itens já existentes são reaproveitados
     };
     try {
@@ -172,6 +176,15 @@ export function MesclarPedidosDialog({ grupo, restantes, onFechar, onResolvido }
             <Label>Frete cliente</Label>
             <CurrencyInput value={freteCliente} onValueChange={setFreteCliente} />
           </div>
+        </div>
+
+        <div className="space-y-1.5">
+          <Label htmlFor="mesclar-descricao">Descrição do pedido</Label>
+          <Textarea
+            id="mesclar-descricao"
+            value={descricao}
+            onChange={(e) => setDescricao(e.target.value)}
+          />
         </div>
 
         <label className="flex cursor-pointer items-center gap-3 rounded-lg border bg-secondary/30 px-4 py-3">

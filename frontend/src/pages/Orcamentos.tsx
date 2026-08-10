@@ -15,6 +15,7 @@ import { PageHeader } from "@/components/Layout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { Combobox } from "@/components/ui/combobox";
 import { CurrencyInput } from "@/components/ui/currency-input";
@@ -233,7 +234,7 @@ export function Orcamentos() {
         valor_unitario: (values.valor_venda || 0) / quantidade,
         custo_unitario: (values.custo_fornecedor || 0) / quantidade,
         frete_fornecedor: values.frete_fornecedor || 0,
-        observacao: values.observacao,
+        observacao: "",
       };
       const payloadPedido: Omit<PedidoInput, "id"> = {
         cliente_id: clienteId,
@@ -244,6 +245,9 @@ export function Orcamentos() {
         frete_cliente: values.frete_cliente || 0,
         desconto: 0,
         desconto_percentual: false,
+        // A descrição do orçamento (produto único) vira a descrição do
+        // cabeçalho do pedido — não faz sentido duplicá-la no item.
+        descricao: values.observacao,
         itens: [item],
       };
       try {
@@ -561,10 +565,10 @@ export function Orcamentos() {
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="o-observacao">Observação</Label>
-            <Input
+            <Label htmlFor="o-observacao">Descrição do pedido</Label>
+            <Textarea
               id="o-observacao"
-              placeholder="Detalhe de itens avulsos, conteúdo de kits..."
+              placeholder="Detalhe de itens avulsos, conteúdo de kits, observações gerais..."
               {...register("observacao")}
             />
           </div>

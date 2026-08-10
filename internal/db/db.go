@@ -178,7 +178,8 @@ CREATE TABLE IF NOT EXISTS pedidos (
 	status                TEXT NOT NULL DEFAULT 'pendente',
 	frete_cliente         REAL NOT NULL DEFAULT 0,
 	desconto              REAL NOT NULL DEFAULT 0,
-	desconto_percentual   INTEGER NOT NULL DEFAULT 0
+	desconto_percentual   INTEGER NOT NULL DEFAULT 0,
+	descricao             TEXT NOT NULL DEFAULT ''
 );
 
 CREATE TABLE IF NOT EXISTS pedido_itens (
@@ -265,6 +266,7 @@ CREATE INDEX IF NOT EXISTS idx_caixa_pedido_id ON caixa(pedido_id);
 		// Corrige pedidos antigos criados sem status (ex.: transformação de orçamento).
 		`UPDATE pedidos SET status = 'pendente' WHERE TRIM(status) = ''`,
 		`ALTER TABLE orcamentos ADD COLUMN observacao TEXT NOT NULL DEFAULT ''`,
+		`ALTER TABLE pedidos ADD COLUMN descricao TEXT NOT NULL DEFAULT ''`,
 	}
 	for _, stmt := range alteracoes {
 		if _, err := conn.Exec(stmt); err != nil &&
@@ -373,10 +375,11 @@ CREATE TABLE pedidos_nova (
 	status              TEXT NOT NULL DEFAULT 'pendente',
 	frete_cliente       REAL NOT NULL DEFAULT 0,
 	desconto            REAL NOT NULL DEFAULT 0,
-	desconto_percentual INTEGER NOT NULL DEFAULT 0
+	desconto_percentual INTEGER NOT NULL DEFAULT 0,
+	descricao           TEXT NOT NULL DEFAULT ''
 );
-INSERT INTO pedidos_nova (id, cliente_id, num_pedido_cliente, rastreio_cliente, data_pedido, status, frete_cliente)
-	SELECT id, cliente_id, num_pedido_cliente, rastreio_cliente, data_pedido, status, frete_cliente FROM pedidos;
+INSERT INTO pedidos_nova (id, cliente_id, num_pedido_cliente, rastreio_cliente, data_pedido, status, frete_cliente, descricao)
+	SELECT id, cliente_id, num_pedido_cliente, rastreio_cliente, data_pedido, status, frete_cliente, descricao FROM pedidos;
 DROP TABLE pedidos;
 ALTER TABLE pedidos_nova RENAME TO pedidos;
 CREATE INDEX IF NOT EXISTS idx_pedidos_data ON pedidos(data_pedido);
