@@ -6,3 +6,4 @@ frontend/wailsjs/
 *.db-shm
 *.db-wal
 VERSIONAMENTO.md
+graphify-out/
